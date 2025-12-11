@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Spotify Status</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: 'Circular Std', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #181818;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            width: 300px;
+            box-shadow: 0 4px 60px rgba(0,0,0,0.5);
+        }
+        img {
+            width: 100%;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        h2 { margin: 10px 0 5px; font-size: 18px; }
+        p { color: #b3b3b3; font-size: 14px; margin: 0; }
+        .status { color: #1db954; font-weight: bold; margin-bottom: 10px; font-size: 12px; }
+        .offline { color: #535353; }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="player">
+        <div class="status">Connecting...</div>
+    </div>
+
+    <script>
+        async function fetchNowPlaying() {
+            try {
+                const res = await fetch('/api/now-playing');
+                const data = await res.json();
+                const container = document.getElementById('player');
+
+                if (data.isPlaying) {
+                    container.innerHTML = `
+                        <div class="status" style="color:#1db954">🎵 NOW PLAYING</div>
+                        <a href="${data.songUrl}" target="_blank">
+                            <img src="${data.albumArt}" alt="Album Art">
+                        </a>
+                        <h2>${data.title}</h2>
+                        <p>${data.artist}</p>
+                    `;
+                } else {
+                    container.innerHTML = `<div class="status offline">💤 CURRENTLY OFFLINE</div><p>Not listening to anything</p>`;
+                }
+            } catch (error) {
+                console.error("Error fetching song", error);
+            }
+        }
+        fetchNowPlaying();
+        setInterval(fetchNowPlaying, 10000); // Updates every 10 seconds
+    </script>
+</body>
+</html>
